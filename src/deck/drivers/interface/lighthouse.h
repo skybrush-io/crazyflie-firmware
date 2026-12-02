@@ -33,5 +33,14 @@
 #pragma once
 
 
-#define LIGHTHOUSE_BITSTREAM_CRC 0x112bc794
-#define LIGHTHOUSE_BITSTREAM_SIZE 104093
+// Updated to Lighthouse bitstream V7 (bitcraze/lighthouse-fpga, released 2026-08-20) to
+// match upstream bitcraze/crazyflie-firmware master. This fork had been pinned to V6
+// since a 2021 sync (commit ebf0a1c, "#700: Update lighthouse bitstream hash to V6") and
+// was never updated when upstream moved to V7, even though the rest of the lighthouse
+// driver/estimator code here is already in sync with upstream. Flashing a V7 deck
+// bitstream against the old V6 constants here causes the CRC check in
+// lighthouse_deck_flasher.c to fail and the deck to be left in bootloader mode
+// ("LH: FPGA not booted. Lighthouse disabled!"). Verified against the real V7 bitstream
+// (bitcraze/lighthouse-fpga release V7): CRC32 0x563a0d3e, size 104092 bytes.
+#define LIGHTHOUSE_BITSTREAM_CRC 0x563a0d3e
+#define LIGHTHOUSE_BITSTREAM_SIZE 104092
