@@ -2,3 +2,10 @@ CONFIG_PLATFORM_CF21BL=y
 
 CONFIG_MOTORS_REQUIRE_ARMING=y
 CONFIG_MOTORS_ESC_PROTOCOL_DSHOT=y
+
+# Board wiring has never been validated for bidirectional DSHOT RPM telemetry;
+# the upstream RPM arming check (PR #1641) silently defaults this on whenever
+# plain DSHOT is enabled, which made motorsGetRPM() read 0/invalid for all 4
+# motors on this board and fail arming every time. Force it off until real
+# BDSHOT wiring is validated on this platform.
+CONFIG_MOTORS_ESC_PROTOCOL_DSHOT_BIDIRECTIONAL=n
