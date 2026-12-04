@@ -42,6 +42,15 @@
 #include "preflight.h"
 #include "supervisor.h"
 
+/**
+ * CRTP port of the drone show service.
+ *
+ * Port 1 is not assigned to anything in the upstream firmware. Check that this
+ * is still the case when merging upstream changes. The long-term plan is to
+ * move to the app channel of the platform port.
+ */
+#define CRTP_PORT_DRONE_SHOW 0x01
+
 #define CONTROL_CH 0
 
 #define CMD_START  0
@@ -103,7 +112,7 @@ void droneShowSrvInit() {
     return;
   }
 
-  crtpRegisterPortCB(CRTP_PORT_APP, droneShowSrvCrtpCB);
+  crtpRegisterPortCB(CRTP_PORT_DRONE_SHOW, droneShowSrvCrtpCB);
 
   isInit = true;
 }
