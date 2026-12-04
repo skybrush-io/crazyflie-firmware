@@ -251,7 +251,8 @@ static void updatePacketWithStatusInformation(CRTPPacket* pk) {
   point_t pos;
   show_state_t show_state;
 
-  pk->size = 16;
+  /* Command byte (1) + status fields in bytes 1-16 (16) = 17 bytes */
+  pk->size = 17;
 
   /* clear the packet body */
   memset(pk->data + 1, 0, pk->size - 1);
