@@ -37,6 +37,16 @@
 #include "worker.h"
 
 /**
+ * Memory type of the safety fence in the memory subsystem.
+ *
+ * The firmware has a single MEM_TYPE_APP slot, and the light program player
+ * already uses it. We pick a value outside the range of the upstream memory
+ * types instead. Check this value against MemoryType_t in mem.h when merging
+ * upstream changes.
+ */
+#define MEM_TYPE_FENCE ((MemoryType_t) 0x40)
+
+/**
  * Time between consecutive fence breach checks, in milliseconds.
  */
 #define FENCE_CHECK_INTERVAL_MSEC 250
