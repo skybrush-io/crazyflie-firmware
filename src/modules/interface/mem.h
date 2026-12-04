@@ -43,8 +43,7 @@ typedef enum {
   MEM_TYPE_APP            = 0x18,
   MEM_TYPE_DECK_MEM       = 0x19,
   MEM_TYPE_DECKCTRL_DFU   = 0x20,
-  MEM_TYPE_DECKCTRL       = 0x21,
-  MEM_TYPE_FENCE          = 0x40,
+  MEM_TYPE_DECKCTRL       = 0x21
 } MemoryType_t;
 
 #define MEMORY_SERIAL_LENGTH 12
