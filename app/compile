@@ -5,7 +5,7 @@ set -e
 SCRIPT_ROOT="$(dirname $0)"
 
 if [ "x$VARIANTS" = x ]; then
-  VARIANTS=$(find "${SCRIPT_ROOT}/conf" -name '*.cfg' -exec basename {} .cfg \; | grep -v common | sort)
+  VARIANTS=$(find "${SCRIPT_ROOT}/conf" -name '*.cfg' -maxdepth 1 -exec basename {} .cfg \; | grep -v common | sort)
 fi
 
 cd "${SCRIPT_ROOT}"
