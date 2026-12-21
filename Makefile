@@ -44,6 +44,16 @@ image_LDFLAGS += -Wl,-Map=$(PROG).map,--cref,--gc-sections,--undefined=uxTopUsed
 image_LDFLAGS += -L$(srctree)/tools/make/F405/linker
 image_LDFLAGS += -T $(LINKER_DIR)/FLASH_CLOAD.ld
 
+#
+# Let an out-of-tree app shadow in-tree interface headers (e.g. a custom
+# platform_defaults.h) by putting them in an "overrides" subfolder, which
+# gets first priority in the include search path, ahead of every other
+# INCLUDES entry below.
+#
+ifneq ($(OOT),)
+INCLUDES += -I$(OOT)/overrides
+endif
+
 INCLUDES += -I$(srctree)/vendor/CMSIS/CMSIS/Core/Include -I$(srctree)/vendor/CMSIS/CMSIS/DSP/Include
 INCLUDES += -I$(srctree)/vendor/libdw1000/inc
 INCLUDES += -I$(FREERTOS)/include -I$(PORT)
@@ -95,6 +105,11 @@ KBUILD_OUTPUT ?= build
 ifneq ($(CONFIG_DECK_LOCO_2D_POSITION_HEIGHT),)
 unquoted = $(patsubst "%",%,$(CONFIG_DECK_LOCO_2D_POSITION_HEIGHT))
 ARCH_CFLAGS += -DDECK_LOCO_2D_POSITION_HEIGHT=$(unquoted)
+endif
+
+ifneq ($(CONFIG_DECK_LOCO_TDOA_DISTANCE_RATIO_LIMIT),)
+unquoted = $(patsubst "%",%,$(CONFIG_DECK_LOCO_TDOA_DISTANCE_RATIO_LIMIT))
+ARCH_CFLAGS += -DDECK_LOCO_TDOA_DISTANCE_RATIO_LIMIT=$(unquoted)
 endif
 
 ifeq ($(CONFIG_PLATFORM_CF21BL), y)
@@ -151,9 +166,19 @@ else
   LOAD_ADDRESS = $(LOAD_ADDRESS_$(CPU))
 endif
 
+# The outer make proxies this target to the build directory when KBUILD_OUTPUT is set.
+ifeq ($(KBUILD_SRC),)
+ifeq ($(KBUILD_OUTPUT),)
+UNIT_RUN_HERE := 1
+endif
+else
+UNIT_RUN_HERE := 1
+endif
+ifeq ($(UNIT_RUN_HERE),1)
 unit:
 # The flag "-DUNITY_INCLUDE_DOUBLE" allows comparison of double values in Unity. See: https://stackoverflow.com/a/37790196
-	rake unit "DEFINES=$(ARCH_CFLAGS) -DUNITY_INCLUDE_DOUBLE" "FILES=$(FILES)" "UNIT_TEST_STYLE=$(UNIT_TEST_STYLE)"
+	@rake --silent unit "DEFINES=$(ARCH_CFLAGS) -DUNITY_INCLUDE_DOUBLE" "FILES=$(FILES)" "UNIT_TEST_STYLE=$(UNIT_TEST_STYLE)"
+endif
 
 #Flash the stm.
 flash:

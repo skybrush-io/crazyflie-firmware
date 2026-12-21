@@ -9,8 +9,9 @@ You'll need to use either the [Crazyflie VM](https://github.com/bitcraze/bitcraz
 [the toolbelt](https://github.com/bitcraze/toolbelt) or
 install some ARM toolchain.
 
-There is also experimental support for [building with nix](./nix.md).
-This allows to build the firmware in a reproducable way.
+There is also support for [building with pixi](./pixi.md), which lets you build and flash the firmware without installing dependencies system-wide, in a reproducible way.
+
+There is also experimental support for [building with nix](./nix.md), which allows you to build the firmware in a reproducible way.
 
 ### Install a toolchain
 
@@ -19,16 +20,19 @@ Our toolchain policy is to support the two most recent [Ubuntu Long Term Support
 
 This means that if the firmware can not be compiled using gcc 10.3, **or anything newer**, it should be considered a bug.
 
+The build also needs Python 3 (version 3.7 or newer), with no extra packages.
+It is used to generate the version information and to check the log and parameter names in the firmware.
+
 ##### Ubuntu
 ```
-$ sudo apt-get install make gcc-arm-none-eabi
+$ sudo apt-get install make gcc gcc-arm-none-eabi git python3
 ```
 
 ##### macOS
 The required toolchain on macOS can be installed using [homebrew](https://brew.sh/)
 
 ```
-$ brew install gcc-arm-embedded coreutils gnu-sed
+$ brew install gcc-arm-embedded coreutils gnu-sed python3
 ```
 
 ##### Windows
@@ -43,7 +47,7 @@ This can be done by opening `power shell` as administrator and typing:
 $ wsl --install
 ```
 
-Then follow the [install instruction for Ubuntu 20.04](#ubuntu) above to install the required build dependencies.
+Then follow the [install instruction for Ubuntu](#ubuntu) above to install the required build dependencies inside WSL.
 
 For [flashing](#flashing) you need to install [Python](https://www.python.org/downloads/windows/) (=>version 3.7) and the [CFclient](https://github.com/bitcraze/crazyflie-clients-python) **on Windows**.
 When installing Python, the checkbox to add python to the Path should be checked and then the CFclient can be installed with pip in a `powershell` or `cmd` window:
@@ -116,7 +120,7 @@ Build artifacts, including binaries, will end up in the `build` directory.
 ### Customize the firmware with kbuild (Advanced)
 
 
-**Please note** that these instructions are only meant for you if you want to build an custom firmware for a custom platform than the ones we have listed above. You can still configure and change the firmware without kbuild.
+**Please note** that these instructions are only meant for you if you want to build an custom firmware for a custom platform than the ones we have listed above, e.g., the legacy propellers or thrust upgrade kit, see [battery compensation](/docs/functional-areas/battery_compensation.md). You can still configure and change the firmware without kbuild.
 
 Please go to [these instructions](/docs/development/kbuild.md) to learn how to use the menuconfig.
 
@@ -125,16 +129,23 @@ Please go to [these instructions](/docs/development/kbuild.md) to learn how to u
 
 There are certain functions, like the high level commander and controllers, that have been wrapped to python bindings. These can be used to easily test these functions on a computer or use it in a simulation.
 
-First make sure that you have [SWIG](https://swig.org/) installed on your system. Then execute the following commands in the terminal
+First make sure that you have [SWIG](https://swig.org/) installed on your system and that the required Python packages are available: `numpy`, `pytest`, `pyyaml`, and `setuptools`. Then execute the following commands in the terminal
 
 ```
 $ make cf2_defconfig
-$ make bindings_python
-$ cd build
-$ python3 setup.py install --user
+$ make test_python
+```
+
+The `test_python` target builds the bindings and runs the Python tests with the
+build directory on `PYTHONPATH`. If you want to import the generated bindings
+manually without installing them, use:
+
+```
+$ PYTHONPATH=build python3 -c "import cffirmware"
 ```
 
 ## Make targets
+
 
 ### General targets
 ```
@@ -225,52 +236,5 @@ $ make flash
 
 ## Unit testing
 
-### Running all unit tests
-
-With the environment set up locally
-
-```
-$ make unit
-```
-
-with the docker builder image and the toolbelt
-
-```
-$ tb make unit
-```
-
-### Running one unit test
-
-When working with one specific file it is often convenient to run only one unit test
-
-```
-$ make unit FILES=test/utils/src/test_num.c
-```
-
-or with the toolbelt
-
-```
-$ tb make unit FILES=test/utils/src/test_num.c
-```
-
-### Running unit tests with specific build settings
-
-Defines are managed by make and are passed on to the unit test code. Use the
-normal ways of configuring make when running tests. For instance to run test
-for Crazyflie 1
-
-```
-$ make unit LPS_TDOA_ENABLE=1
-```
-
-### Dependencies
-
-Frameworks for unit testing and mocking are pulled in as git submodules.
-
-The testing framework uses ruby and rake to generate and run code.
-
-To minimize the need for installations and configuration, use the docker builder
-image (bitcraze/builder) that contains all tools needed. All scripts in the
-tools/build directory are intended to be run in the image. The
-[toolbelt](https://github.com/bitcraze/toolbelt) makes it
-easy to run the tool scripts.
+See the [unit testing](/docs/development/unit_testing.md) page for how to run and
+configure unit tests locally or with the toolbelt.
