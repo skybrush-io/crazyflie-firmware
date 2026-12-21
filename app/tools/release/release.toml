@@ -1,0 +1,49 @@
+# Configuration of the release script (release.py).
+#
+# Relative paths are resolved against the app/ folder of the repository.
+# Placeholders in curly braces are substituted by the script:
+#
+#   {release}   upstream release tag, from [upstream].release
+#   {platform}  base board of the variant (e.g. cf2, cf21bl)
+#   {variant}   name of the variant (e.g. cf2-lh), from the app/conf/*.cfg files
+#   {version}   version number of our firmware (--version, or today's date)
+
+[upstream]
+# GitHub repository and release tag of the official firmware ZIPs
+repository = "bitcraze/crazyflie-release"
+release = "2026.10"
+
+# Name of the release asset that holds the firmware ZIP of a given platform
+asset = "firmware-{platform}-{release}.zip"
+
+[output]
+# Folder of the generated ZIPs
+dir = "dist/{version}"
+
+# Name of the generated ZIP of a variant
+name = "skybrush-{variant}-{version}.zip"
+
+# Name of our STM32 firmware image within the generated ZIP
+stm32_name = "{platform}-skybrush-{version}.bin"
+
+[package]
+# Glob patterns of file names to remove from the upstream ZIPs
+remove = ["aideck_*.bin"]
+
+# Glob patterns of manifest targets to remove from the upstream ZIPs. An
+# entry is removed if any of its targets matches any of the patterns.
+remove_targets = []
+
+# Additional firmware images to swap in. Each entry must match exactly one
+# file of the upstream ZIP by its manifest target and type. The file keeps its
+# name in the ZIP; only its contents change. Example for a locally compiled
+# nRF firmware:
+#
+# [[package.replace]]
+# target = "nrf51"
+# type = "fw"
+# file = "../../crazyflie2-nrf-firmware/{platform}_nrf.bin"
+
+[variants]
+# Names of the variants to build. An empty list means all app/conf/*.cfg files.
+include = []
