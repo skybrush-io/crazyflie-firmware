@@ -18,10 +18,10 @@ asset = "firmware-{platform}-{release}.zip"
 
 [output]
 # Folder of the generated ZIPs
-dir = "dist/{version}"
+dir = "dist/{version}/{variant}"
 
 # Name of the generated ZIP of a variant
-name = "skybrush-{variant}-{version}.zip"
+name = "skybrush_{variant}_{version}.zip"
 
 # Name of our STM32 firmware image within the generated ZIP
 stm32_name = "{platform}-skybrush-{version}.bin"

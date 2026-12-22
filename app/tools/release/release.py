@@ -373,6 +373,21 @@ def verify_package(path: Path, variant: Variant) -> None:
             raise ReleaseError(f"{path}: wrong fw_platform in manifest")
 
 
+def output_path(config: dict[str, Any], variant: Variant, version: str) -> Path:
+    """Returns the path of the generated ZIP of a variant."""
+    placeholders = {
+        "platform": variant.platform,
+        "release": config["upstream"]["release"],
+        "variant": variant.name,
+        "version": version,
+    }
+    output = config["output"]
+    try:
+        return APP_ROOT / output["dir"].format(**placeholders) / output["name"].format(**placeholders)
+    except (KeyError, IndexError) as ex:
+        raise ReleaseError(f"unknown placeholder in [output] section: {ex}") from None
+
+
 # --------------------------------------------------------------------------
 # Main
 # --------------------------------------------------------------------------
@@ -408,6 +423,10 @@ def main() -> int:
         upstream = config["upstream"]
         release = upstream["release"]
 
+        # Computing the output paths here catches mistyped placeholders
+        # before anything is downloaded or compiled
+        output_zips = {v.name: output_path(config, v, args.version) for v in variants}
+
         check_working_tree()
 
         # Download everything before compiling. A missing asset fails the
@@ -433,18 +452,14 @@ def main() -> int:
         print(f"ERROR: {ex}", file=sys.stderr)
         return 1
 
-    output_dir = APP_ROOT / config["output"]["dir"].format(version=args.version, release=release)
     produced: list[Path] = []
     failed: list[str] = []
 
     for variant in variants:
         try:
             image = find_built_image(variant) if args.no_build else build_variant(variant)
-            output_zip = output_dir / config["output"]["name"].format(
-                variant=variant.name, platform=variant.platform,
-                version=args.version, release=release,
-            )
-            log(f"Packaging {output_zip.name}...")
+            output_zip = output_zips[variant.name]
+            log(f"Packaging {output_zip.relative_to(APP_ROOT)}...")
             repackage(variant, upstream_zips[variant.platform], image, output_zip, config, args.version)
             produced.append(output_zip)
         except (ReleaseError, OSError, ValueError, subprocess.CalledProcessError) as ex:
